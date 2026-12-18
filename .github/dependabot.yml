@@ -1,0 +1,11 @@
+# Weekly checks for new versions of the actions in .github/workflows. Each update
+# arrives as a pull request, and its tests must pass before it can be merged. New
+# versions wait 14 days first, so a bad or hijacked release is usually caught before it
+# reaches us. Dependabot can't update the app release pinned in compose.yaml: see
+# README.md › Move to a new app release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 14 }
