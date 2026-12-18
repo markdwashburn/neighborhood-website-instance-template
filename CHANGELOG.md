@@ -7,6 +7,12 @@ number as the neighborhood-website release it runs.
 
 ## [Unreleased]
 
+### Changed
+
+- The site runs the app's own `compose.yaml` at the pinned release, so its container
+  settings always match that release. The release is pinned in one place, and
+  `compose.override.yaml` points the app at this repository's `content/`.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

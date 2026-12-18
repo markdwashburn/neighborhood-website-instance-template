@@ -3,7 +3,8 @@
 An example template for an instance of
 [neighborhood-website](https://github.com/markdwashburn/neighborhood-website): one
 neighborhood's own copy of the site, with its content and settings. It doesn't contain
-the app's code. It runs a pinned release of the app with the content in `content/`.
+the app's code. It runs a pinned release of the app, with the app's own settings, and
+the content in `content/`.
 
 To start your neighborhood's site, create a repository from this template (see
 [Start your neighborhood's repository](#start-your-neighborhoods-repository)).
@@ -12,7 +13,8 @@ This version runs neighborhood-website v0.3.0.
 
 ## Requirements
 
-- Docker with Docker Compose.
+- Docker with Docker Compose, a version that can include a Compose file from a Git
+  repository (tested with Compose v5.8.1).
 - Internet access when the site is built: Docker fetches the app's code from GitHub and
   its base images from Docker Hub and Google's registry (gcr.io).
 
@@ -76,7 +78,7 @@ CI runs the same check on every pull request.
 
 ## Move to a new app release
 
-`compose.yaml` names the app release by its full commit hash, in both "context" lines.
+`compose.yaml` names the app release by its full commit hash, in its `include` line.
 A tag could be moved to other code; a commit hash can't. Dependabot can't update it.
 
 1. Find the commit of the new release, such as v0.4.0, with the GitHub CLI (`gh`):
@@ -91,22 +93,23 @@ A tag could be moved to other code; a commit hash can't. Dependabot can't update
    gh api repos/markdwashburn/neighborhood-website/commits/COMMIT --jq .commit.verification.verified
    ```
 
-3. In `compose.yaml`, replace the old hash with the new one in both "context" lines, and
-   the version in the comment above them.
+3. In `compose.yaml`, replace the old hash with the new one, and the version in the
+   comment above it. In this README, change the version in the intro and in the links
+   to the app's docs.
 4. Check your content with the new release (see
    [Check your content](#check-your-content)), and read the release's notes for changes
-   to the content fields.
+   to the content fields or to `compose.override.yaml`.
 5. Open a pull request. Merge it once CI passes.
 
 ## Versions
 
-This template's releases match the app's: template v0.3.0 runs app v0.3.0. Its changes
+This template's releases match the app's: template vX.Y.Z runs app vX.Y.Z. Its changes
 are in `CHANGELOG.md`.
 
 ## Security
 
-Both images are built from the app's code at the pinned commit, with the app's
-security settings: non-root users, read-only file systems, no Linux capabilities,
+Both containers come from the app's own `compose.yaml` and code at the pinned commit,
+so they get the app's security settings unchanged: non-root users, read-only file systems, no Linux capabilities,
 memory and process limits, and no network access for the program that builds the
 pages. See the app's README › Security defaults. The app's repository scans its images
 for known vulnerabilities every week.
