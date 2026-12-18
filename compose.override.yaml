@@ -1,0 +1,8 @@
+# This neighborhood's settings, on top of the app's (compose.yaml). Docker Compose reads
+# this file automatically, and paths here start from this folder.
+
+services:
+  render:
+    # The pages are built from this repository's content/, not the app's sample content.
+    volumes:
+      - ./content:/content:ro

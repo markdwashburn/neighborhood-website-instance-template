@@ -1,66 +1,10 @@
-# Runs this neighborhood's site with a pinned release of the neighborhood-website app:
-# "render" builds the pages from content/, then "web" serves them.
+# Runs this neighborhood's site with a pinned release of the neighborhood-website app.
 # Start with: docker compose up -d --build
-
-# Safety settings shared by both containers (merged in with "<<: *hardened").
-x-hardened: &hardened
-  read_only: true
-  tmpfs:
-    - /tmp
-  cap_drop:
-    - ALL
-  security_opt:
-    - no-new-privileges:true
-  pids_limit: 100
-  # Keep at most 3 log files of 10 MB each (Docker keeps everything by default).
-  logging:
-    driver: json-file
-    options:
-      max-size: "10m"
-      max-file: "3"
-
-# Both images are built from the app's code at one release, named by its full commit
-# hash (a tag could be moved; a commit can't): neighborhood-website v0.3.0. To move to
-# another release, change the hash in both "context" lines; see README.md.
-services:
-  # Runs once: checks the content and writes the finished site into the "public"
-  # volume, then exits. If the content has a problem, it prints what's wrong, exits
-  # with an error and leaves the previous site in place, and "web" doesn't start.
-  render:
-    <<: *hardened
-    build:
-      context: https://github.com/markdwashburn/neighborhood-website.git#987d20cfffdf0269b7b9ae610f984414bbb0c025:app
-    image: neighborhood-site-render
-    volumes:
-      - ./content:/content:ro
-      - public:/out
-    network_mode: none
-    mem_limit: 128m
-    restart: "no"
-
-  web:
-    <<: *hardened
-    build:
-      context: https://github.com/markdwashburn/neighborhood-website.git#987d20cfffdf0269b7b9ae610f984414bbb0c025
-    image: neighborhood-site-web
-    # Read-only, and "nocopy": Docker would otherwise copy nginx's sample pages from
-    # the image into the empty volume, owned by root, where the renderer can't remove
-    # them.
-    volumes:
-      - type: volume
-        source: public
-        target: /usr/share/nginx/html
-        read_only: true
-        volume:
-          nocopy: true
-    ports:
-      - "127.0.0.1:8080:8080"
-    depends_on:
-      render:
-        condition: service_completed_successfully
-    mem_limit: 128m
-    restart: unless-stopped
-
-volumes:
-  # The finished site. Only "render" can write to it; "web" reads it.
-  public:
+#
+# The app's own compose.yaml, at one release, named by its full commit hash (a tag could
+# be moved; a commit can't): neighborhood-website v0.3.0. It sets up both containers,
+# with all their security settings, and builds them from the app's code at that commit.
+# compose.override.yaml, which Docker Compose reads after this file, points the app at
+# this repository's content/. To move to another release, see README.md.
+include:
+  - https://github.com/markdwashburn/neighborhood-website.git#987d20cfffdf0269b7b9ae610f984414bbb0c025
