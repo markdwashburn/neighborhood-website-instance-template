@@ -35,8 +35,13 @@ jobs:
       - name: Build the pages and serve them
         run: |
           docker compose up -d
-          curl -fsS --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/ |
-            grep -F '<h1>'
+          # nginx takes a moment to start: try for up to 10 seconds.
+          for attempt in $(seq 10); do
+            if page=$(curl -fsS http://127.0.0.1:8080/); then break; fi
+            echo "Attempt $attempt: not ready yet"
+            sleep 1
+          done
+          grep -F '<h1>' <<<"$page"
       - name: Show the logs if a step failed
         if: failure()
         run: docker compose logs
